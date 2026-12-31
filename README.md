@@ -37,18 +37,15 @@ Since the light is not baked in, it can be changed:
 ## How it works
 
 ```mermaid
-flowchart LR
-    V([Video]) --> C[Cameras<br/>gravity, metres]
-    C -->|gate| D[Depth and plan<br/>from above]
-    D --> M[Outlines]
-    M --> L[Parts list and<br/>level of detail]
-    L --> A[Authors build<br/>the parts]
-    A --> S[Assembled scene]
-    S --> R[One revision]
-    R --> J{Blind judges}
+flowchart TB
+    V([Video]) --> C["Cameras, gravity, metres"]
+    C -->|numeric gate| D["Depth, plan from above, outlines"]
+    D --> A["Authors build the parts"]
+    A --> S["Assembled scene"]
+    S -->|one change at a time| J{"Blind judges"}
     J -->|keep| S
-    J -->|drop, note why| R
-    S --> B([.blend])
+    J -->|drop, note why| S
+    S --> B([Editable .blend])
 ```
 
 ![Camera check, plan from above and named outlines](docs/img/tools.jpg)
