@@ -46,10 +46,11 @@ What the first tools produce:
 |---|---|
 | [`cameras.py`](skills/scene-anything/tools/cameras.py) | frames, camera solving (COLMAP), gravity, metres, sun from shadows, and the gate |
 | [`depth.py`](skills/scene-anything/tools/depth.py) | dense depth and a measured plan of the place from above |
+| [`uprights.py`](skills/scene-anything/tools/uprights.py) | trunks, posts and poles placed on the plan from upright lines, for drives through a wood |
 | [`masks.py`](skills/scene-anything/tools/masks.py) | named outlines from words, tracked through the shot (Grounding DINO, SAM 2.1, Mask2Former) |
 | [`level.py`](skills/scene-anything/tools/level.py) | how finely to build each thing, by what the frames really show |
 | [`scene_tools.py`](skills/scene-anything/tools/scene_tools.py) | inside Blender: film camera, silhouettes, renders, audit for impossible things |
-| [`film.py`](skills/scene-anything/tools/film.py) | exposure, white balance and tone curve of the filming camera |
+| [`film.py`](skills/scene-anything/tools/film.py) | what the filming camera did to the light, including exposure that changed during the shot |
 | [`judge.py`](skills/scene-anything/tools/judge.py) | blind sheets and the keep-or-drop rule |
 
 Each tool prints its help when run without arguments. The order of work is in [SKILL.md](skills/scene-anything/SKILL.md), briefs for author and judge agents in [briefs.md](skills/scene-anything/briefs.md), numbers and evidence in [method.md](skills/scene-anything/method.md).
@@ -81,13 +82,40 @@ Tested on Windows 11 with Blender 5.2, PyTorch 2.6 and Python packages of Decemb
 
 > Rebuild `clip.mp4` as an editable Blender scene.
 
-A good clip is one continuous shot in which the camera travels, 5–20 seconds, without cuts.
+A good clip is one continuous shot in which the camera travels, 5–20 seconds, without cuts. A drone, a walk or a car all work; from a car the bonnet and captions are masked.
 
 ## Results
 
-Tried on 31 December 2026. One run a side, so read these as first trials, not a benchmark.
+Tried on 31 December 2026. Two real clips, so read these as first trials, not a benchmark.
 
-**An 8-second drone clip of a town.** The same agent with and without the skill, eight pairs of pictures for each kind of view, judged blind:
+### The full loop: a forest road filmed from a rally car
+
+8.5 seconds, 153 m of gravel road, two bends, motion blur, a bonnet and captions in the picture. The clip is broadcast footage, so no frame of it is shown here. These are places the car never saw:
+
+![The rebuilt forest road from viewpoints beside and above it](docs/img/road_offpath.jpg)
+
+![A free flight over the rebuilt road](docs/img/road_flight.gif)
+
+Three author agents built ground, wood and verges side by side. Then changes went to blind judges, who got unlabelled pairs and did not know what had changed. A change stays only if it wins on the frames of the clip and loses nowhere else:
+
+| Change | Frames of the clip | Viewpoints off the path | Verdict |
+|---|:---:|:---:|---|
+| Wood: separate pale trunks, ragged crowns | 8 : 0 | 8 : 0 | kept |
+| Verges: tussocks, dark hollows, colour by place | 6 : 0, 2 undecided | 8 : 0 | kept |
+| Colour of tape, road and sky | 5 : 1, 2 undecided | 4 : 0, 4 undecided | **dropped**, not proven |
+| The same, with the fault the judges named removed | 11 : 0, 3 undecided | 4 : 0, 4 undecided | kept |
+
+Every judge called every pair of identical pictures a tie.
+
+- **Cameras:** 106 of 106 frames; two independent starts end within 0.13° of each other.
+- **Numbers are not eyes:** the colour meter rated the new wood *worse*, all four judges of it preferred it everywhere.
+- **The audit found what nobody had seen:** a default Blender lamp and 497 tufts of grass hanging in the air.
+- **Scale is loose:** nothing of reliably known size stands beside this road, so lengths are good to about 8 %. The scene says so itself.
+- **Work:** about five hours, 21 agents, about 5 million tokens read and written by them.
+
+### One pass, no judges: a town from a drone
+
+An 8-second clip. The same agent with and without the skill, eight pairs of pictures for each kind of view, judged blind:
 
 | Views | With skill : without | Reading |
 |---|:---:|---|
@@ -108,7 +136,8 @@ Tried on 31 December 2026. One run a side, so read these as first trials, not a 
 
 ## Limits
 
-- **The full loop is not proven here.** Several authors plus repeated revisions through judges have not been run end to end; only the tools were tried one by one.
+- **The full loop has been run once,** on one clip, by the author of the skill. Two judges looked at each group of views.
+- Trees and grass stand where the film has them, but no single branch matches: this is a rebuilt place, not a scan.
 - No people and no deforming motion. One continuous shot a run.
 - A camera that only turns on the spot gives no depth.
 - What the video never shows is plausible, not true.

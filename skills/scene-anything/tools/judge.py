@@ -77,10 +77,10 @@ def sheets(a):
     for i, p in enumerate(pairs):
         p["sheets"] = [code[2 * i], code[2 * i + 1]]; f = ["parent", "new"]; r.shuffle(f); p["order"] = [f, f[::-1]]; ref = pic(dirs["ref"], p["name"]) if dirs["ref"] else None
         for s, order in zip(p["sheets"], p["order"]):
-            two = [pic(dirs[p["side"] if p["control"] else k], p["name"]) for k in order]; row = []
+            two = [pic(dirs[p["side"] if p["control"] else k], p["name"]) for k in order]; row = []; tall = max(q.shape[0] for q in (ref, *two) if q is not None)      # a reference for a new viewpoint may be two film frames, one over the other
             for t, im in (("REFERENCE", ref), ("1", two[0]), ("2", two[1])):
                 if im is None: continue
-                bar = np.full((34, W, 3), 32, np.uint8); cv2.putText(bar, t, (10, 25), 0, 0.8, (255, 255, 255), 2, cv2.LINE_AA); row += [np.vstack([bar, im]), np.full((im.shape[0] + 34, 6, 3), 32, np.uint8)]
+                bar = np.full((34, W, 3), 32, np.uint8); cv2.putText(bar, t, (10, 25), 0, 0.8, (255, 255, 255), 2, cv2.LINE_AA); row += [np.vstack([bar, im, np.full((tall - im.shape[0], W, 3), 32, np.uint8)]), np.full((tall + 34, 6, 3), 32, np.uint8)]
             cv2.imwrite(os.path.join(out, s + ".jpg"), np.hstack(row[:-1]), [1, 93])
     for i in range(0, len(pairs), BATCH):                                                                 # a judge who meets a pair again with its sides swapped knows it again: two judges, one for each order
         for k, who in enumerate("ab"): c = [p["sheets"][k if j % 2 == 0 else 1 - k] for j, p in enumerate(pairs[i:i + BATCH])]; r.shuffle(c); open(os.path.join(out, "batch_%02d%s.txt" % (i // BATCH + 1, who)), "w").write("\n".join(c) + "\n")

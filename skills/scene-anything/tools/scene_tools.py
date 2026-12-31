@@ -3,7 +3,7 @@
   cameras <run> [--save out.blend]             camera "FilmCam" keyed on every frame from cameras.json (needs `world` done), size, lens, time
   silhouettes <run> <frames 1,30,72>           which thing owns every pixel: ids/f_0001.png + ids/legend.json, built/<thing>/f_0001.png for level.py. Thing = custom property "thing", else the object's name
   render <run> <dir> <frames> [--samples 64] [--linear]   pictures at the film's cameras, <dir>/f_0001.png; --linear also the light itself, f_0001.npy
-  audit <run> [--against audit.json]           counts of what cannot be: writes audit.json; with --against exit code 1 when any kind has grown
+  audit <run> [--against audit.json]           counts of what cannot be: writes audit.json; --leafy wood,verge: components of leaves and needles, open by nature; with --against exit code 1 when any kind has grown
 What an object says about itself (custom properties, set by its generator): component (else its top collection), thing, support ("ground", "water", or the name of what holds it), inferred (true), light (true for a real luminaire), moves (true)."""
 import bpy, json, math, os, sys
 import numpy as np
@@ -24,6 +24,9 @@ def number(n): return int("".join(q for q in n if q.isdigit()))
 
 def cameras(run):
     c = json.load(open(run + "/cameras.json")); t = json.load(open(run + "/times.json")); assert c.get("metres"), "cameras.py world first"
+    if not bpy.data.filepath:                                                                           # Blender's own first scene: its cube, and a lamp of 1000 W that nobody asked for
+        for n in ("Cube", "Light", "Camera"):
+            if n in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[n])
     d = bpy.data.cameras.get("FilmCam") or bpy.data.cameras.new("FilmCam"); o = bpy.data.objects.get("FilmCam") or bpy.data.objects.new("FilmCam", d)
     if o.name not in sc.collection.all_objects: sc.collection.objects.link(o)
     d.sensor_fit = "HORIZONTAL"; d.sensor_width = 36.0; d.lens = c["f"] / c["w"] * 36.0; d.shift_x = -(c["cx"] - c["w"] / 2) / c["w"]; d.shift_y = (c["cy"] - c["h"] / 2) / c["w"]; o.rotation_mode = "QUATERNION"; last = None
@@ -63,11 +66,12 @@ def silhouettes(run, fr):
     print("TOOL silhouettes of %d things in %d frames" % (len(things), len(fr)))
 
 def audit(run):
-    dg = bpy.context.evaluated_depsgraph_get(); sc.frame_set(sc.frame_start); F = {k: [] for k in ("floats", "sinks_in", "glows", "paint", "footage", "nameless", "open_mesh", "no_support")}; T = {}; wet = lambda o: any(m and "glass" in m.name.lower() for m in o.data.materials); sea = lambda o: any(m and any(w in m.name.lower() for w in ("water", "sea", "river")) for m in o.data.materials)
+    dg = bpy.context.evaluated_depsgraph_get(); sc.frame_set(sc.frame_start); F = {k: [] for k in ("floats", "sinks_in", "glows", "stray_light", "paint", "footage", "nameless", "open_mesh", "no_support")}; T = {}; green = set((opt("--leafy") or "").split(",")) - {""}; leafy = lambda o: bool(o.get("leafy")) or comp(o) in green; wet = lambda o: any(m and "glass" in m.name.lower() for m in o.data.materials); sea = lambda o: any(m and any(w in m.name.lower() for w in ("water", "sea", "river")) for m in o.data.materials)
+    F["stray_light"] += ["%s %s %g W" % (o.name, o.data.type, o.data.energy) for o in sc.objects if o.type == "LIGHT" and not o.hide_render and not (o.get("light") or o.get("component"))]
     for o in meshes():
         e = o.evaluated_get(dg); m = e.to_mesh(); m.calc_loop_triangles(); M = np.array(o.matrix_world); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; t = np.empty(len(m.loop_triangles) * 3, int); m.loop_triangles.foreach_get("vertices", t); t = t.reshape(-1, 3); ed = np.sort(np.array([q.vertices[:] for q in m.edges]), 1) if len(m.edges) < 400000 else None
         if ed is not None and not o.get("flat"): l = np.empty(len(m.loops), int); m.loops.foreach_get("edge_index", l); n = np.bincount(l, minlength=len(m.edges)); b = n == 1; z = np.array([q.co.z for q in m.vertices]) if b.any() else None
-        if ed is not None and not o.get("flat") and b.mean() > 0.02 and not (z[np.array([q.vertices[:] for q in m.edges])[b]].max(1) < z.min() + 0.02 * max(np.ptp(z), 1e-6)).all(): F["open_mesh"].append(o.name)            # open below, where it stands on something, is allowed
+        if ed is not None and not o.get("flat") and not leafy(o) and b.mean() > 0.02 and not (z[np.array([q.vertices[:] for q in m.edges])[b]].max(1) < z.min() + 0.02 * max(np.ptp(z), 1e-6)).all(): F["open_mesh"].append(o.name)            # open below, where it stands on something, is allowed
         T[o.name] = (o, v, t, BVHTree.FromPolygons(v.tolist(), t.tolist(), epsilon=0.0), v.min(0), v.max(0)); e.to_mesh_clear()
         if o.name.split(".")[0] in ("Cube", "Plane", "Cylinder", "Cone", "Sphere", "Icosphere", "Torus", "Mesh", "Object", "Grid", "Circle"): F["nameless"].append(o.name)
         if not o.get("support"): F["no_support"].append(o.name)

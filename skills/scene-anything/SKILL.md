@@ -22,20 +22,22 @@ An independent implementation of the method of the SceneAnything paper, joined w
 |---|---|---|
 | 1. Frames | `cameras.py frames` | one continuous shot; cuts go into separate runs |
 | 2. Cameras, gravity, metres | `cameras.py solve`, `world`, `check` | GATE passed; two sizes agree within 6 %, both measured and not made to fit; the grid in `check.jpg` lies on the ground and stands still. Look at it |
-| 3. Depth and plan from above | `depth.py sweep`, `plan` | houses, shore, fence are in their places in `plan_above.jpg` and `plan_colour.jpg` |
+| 3. Depth and plan from above | `depth.py sweep`, `plan`; from a vehicle `depth.py along` and `uprights.py find` instead of the plan | houses, shore, fence are in their places in `plan_above.jpg` and `plan_colour.jpg`; in `uprights_check.jpg` the lines lie on trunks and posts |
 | 4. Outlines | `masks.py regions`, `find`, `track`, `parts` | the sheets `masks_*.jpg` were looked at |
 | 5. List of parts | family, sizes and where they come from, support, neighbours, what is inferred | each has a support and a measurement; nothing found was dropped |
 | 6. Level of each thing | `level.py` | table written; a changed threshold has a reason |
 | 7. Coarse scene | ground, main masses, sky, sun (`cameras.py sun` from shadows), camera (`scene_tools.py cameras`) | rendered at 3 frames and 2 new viewpoints beside the video |
 | 8. Parts | authors, by [briefs.md](briefs.md) | `level.py --built`: IoU 0.6 or more; looked at enlarged |
-| 9. Film response | `film.py fit`, `apply` | error on the frames kept out as on the fitted ones; then held fast |
+| 9. Film response | `film.py drift`, `fit` (leaves, grass, crowns: `fit --share`), `apply` | error on the frames kept out as on the fitted ones, and the sheet beside the film is no greyer than the film; then held fast |
 | 10. Revisions | one at a time, the most visible first | `scene_tools.py audit --against` has not grown, then `judge.py` says KEEP |
 
 Show the first assembled scene before it is beautiful. A revision that gets DROP is thrown away and its reason written down as a lesson.
 
-**The camera that lies.** A drone or car going straight: the usual solution settles at about 1 px of error in a wrong world that tilts along the shot. `solve --straight --focal <guess>`. A true solution has 0.2 to 0.4 px there. Landscape: `world --horizon`, zero on the water line, sizes of the kind `seen` or `lies`.
+**The camera that lies.** A drone or car going straight: the usual solution settles at about 1 px of error in a wrong world that tilts along the shot. `solve --straight --focal <guess>`. A true solution has 0.2 to 0.4 px there, up to 0.8 in smeared broadcast footage. The proof is not the error but two starts that end in one world: `solve` prints how far they are apart. A lens that bends lines (onboard, action camera) is straightened by `solve`. Bonnet, logos, captions: a mask for `--masks`, and its straightened copy in `<run>/still/`. Landscape: `world --horizon`, zero on the water line, sizes of the kind `seen` or `lies`.
 
-**Scale** is no better than the thing it is taken from. Take known things from the list in method.md, read their ends with `crop`. Never adjust a size after a refusal: every attempt is kept in `scale_log.txt`, and the refusal goes into the report.
+**Camera on a vehicle.** After `solve`: `cameras.py road` gives the road from above along the path and the height of the camera, `world --rides 1.2 --size "... across ..."` the metres. Build road, verges and profiles in "along, across" coordinates: one height function for all authors. The plan from above stays nearly empty when the camera drives ahead: find woods and posts with `uprights.py`. The slope along a road is known to about 3° from trees only: they lean towards the clearing.
+
+**Scale** is no better than the thing it is taken from. Take known things from the list in method.md, read their ends with `crop`. Never adjust a size after a refusal: every attempt is kept in `scale_log.txt`, and the refusal goes into the report. Not one reliable thing in the shot: `--trust 10 --why "what was tried"`, and every check says so from then on.
 
 **Hundreds of alike things** (houses of a town, a wood): read places, turns and heights off the plan; outlines only for examples of the family and for large ones.
 
@@ -46,7 +48,7 @@ Show the first assembled scene before it is beautiful. A revision that gets DROP
 2. **Level by what can be seen.** Large and clean: part by part. Small: fitted. Merged: one block with statistics. A thing whose place is uncertain is built as inferred, not dropped.
 3. **Not one pixel of the footage on a surface.** No facades, roofs or sky from the frames, no painted highlights. From the filmed path that looks closer, and it proves nothing.
 4. **The unseen is completed and marked** (`inferred`), by the same generators.
-5. **Exposure is held fast.** Else every version hides its faults behind a brightness of its own.
+5. **Exposure is held fast.** Else every version hides its faults behind a brightness of its own. If the camera changed it while filming (a wood, a tunnel, a window), take the curve from the film alone (`film.py drift`), not from the render. A fit at its bounds or a dull picture means a fault in the light or in the way of fitting: do not believe the number.
 6. **Compare whole scenes**, always with viewpoints off the path as well.
 
 **What judges notice first:** the wrong sky and clouds, a far background of boxes, a wood of identical crowns, emptiness where the frame has clutter and people. Begin the revisions there, not with the large houses.

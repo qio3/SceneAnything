@@ -1,6 +1,6 @@
 {
   "name": "scene-anything",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Skill and tools that turn a video into an editable Blender scene. Unofficial implementation of the SceneAnything method",
   "author": { "name": "qio3" },
   "homepage": "https://github.com/qio3/SceneAnything",

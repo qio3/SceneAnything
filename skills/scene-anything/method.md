@@ -74,7 +74,27 @@ Blind comparison on the second clip, skill : glued video, 8 pairs each: frames o
 
 **Against the authors**, same town, 7 common frames: colour difference from the video 8.7 for them, 10.9 for us (Lab, lower is closer). Their scene has 7,968 objects, 1,274 building parts, 4,014 separate trees, and 673 M faces counting copies. Ours: 497 objects, 290 houses, 65 thousand plant copies, 4.2 M triangles, one worker, 46 minutes, no revision through judges. The layout is alike; we lose on detail.
 
-Steps 1–3 by a fresh agent with only the skill's text: 15 minutes, reprojection 0.36 px, gate passed, scale from 12 parking spaces and a house (2 % agreement, 7 % trust by its own estimate). Its 16 remarks were fixed; nobody has walked the whole order again since. Steps 5–6 and 8–10 as a whole (several authors, `level.py`, `film.py`, repeated revisions through `judge.py`) **have not been tried in real work**, only their tools one by one.
+Steps 1–3 by a fresh agent with only the skill's text: 15 minutes, reprojection 0.36 px, gate passed, scale from 12 parking spaces and a house (2 % agreement, 7 % trust by its own estimate). Its 16 remarks were fixed; nobody has walked the whole order again since. 
+
+**The whole order, once** (forest road from a rally car, 8.5 s, 153 m, 106 frames; broadcast footage with blur, bonnet and captions). Three authors side by side, 70 minutes. Four declared revisions through blind judges, two judges per group of views, controls always a tie:
+
+| Revision | Film frames | Off the path | |
+|---|:---:|:---:|---|
+| wood: pale separate trunks, ragged crowns, sky holes | 8 : 0 | 8 : 0 | KEEP |
+| verges: tussocks, dark hollows, colour by place | 6 : 0 | 8 : 0 | KEEP |
+| tape pink and thin, sky white, light without colour | 5 : 1 | 4 : 0 | DROP |
+| the same tape and sky, the light keeps its cool colour | 11 : 0 of 14 | 4 : 0 | KEEP |
+
+What it taught:
+- **Eight pairs cannot prove 5 : 1.** Declare 14 or more for small differences; 8 are enough for large ones.
+- **One fault sinks a revision with two good changes in it.** The judges' notes named it; the next revision without it won.
+- **Averages do not see form.** The zone meter called the new wood worse (off by 1.2, then 3.7), every judge preferred it.
+- **Fitting the film by pairs of places gives fog** where things never sit pixel on pixel (leaves, grass): the scatter flattens the curve. `film.py fit --share` compares how much of the picture is how dark. The held-out error by pairs was small and the picture still wrong: look at the sheet.
+- **The exposure of a camera in a wood changes by 2 stops** in 8 seconds. Read from the film alone it agreed with the render's own difference (correlation 0.78, slope 0.96).
+- **Upright trees are no plumb line.** Within a 55° view they gave a lean along the road that changed by 5.7°, while two independent solutions agreed within 0.13°. Neither the lens nor the row-by-row read-out of the sensor explained it.
+- **The first pair decides** when a camera drives ahead: of three neighbouring pairs two led to 2 and 7 solved frames, the third to all 106.
+- **Seams between authors:** one dug hollows, another planted on the agreed height: 497 tufts hung in the air until the audit said so.
+- `level.py` was not used here: the wood and the grass are families from the start, and the levels were set by distance.
 
 Tools on the yard with known truth: camera path 1 mm after alignment, scale 4 %, vertical 0.5°, sun 0.6°, exposure +0.17 instead of +0.15.
 
