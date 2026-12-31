@@ -1,0 +1,8 @@
+# tested with pycolmap 4.2, transformers 5.16, torch 2.6 (CUDA 12.4), opencv 5.0, scipy 1.17, numpy 2.5
+numpy
+scipy
+opencv-python
+pycolmap
+torch
+transformers
+pillow

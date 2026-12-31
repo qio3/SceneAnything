@@ -1,0 +1,12 @@
+{
+  "name": "scene-anything",
+  "description": "Rebuild a video as an editable Blender scene, with measured cameras and blind acceptance",
+  "owner": { "name": "qio3" },
+  "plugins": [
+    {
+      "name": "scene-anything",
+      "source": "./",
+      "description": "Skill and tools that turn a video into an editable Blender scene. Unofficial implementation of the SceneAnything method"
+    }
+  ]
+}
